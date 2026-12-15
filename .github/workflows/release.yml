@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build plugin zip and release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Validate lockfile
+        working-directory: frontend
+        run: node -e "JSON.parse(require('fs').readFileSync('package-lock.json','utf8')); console.log('package-lock.json OK')"
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build swap bundle + block editor
+        working-directory: frontend
+        run: npm run build
+
+      - name: Package plugin into installable zip
+        run: |
+          set -euo pipefail
+          mkdir -p _dist/shapeshift-swap-widget
+          cp shapeshift-swap-widget.php block.json LICENSE README.md _dist/shapeshift-swap-widget/
+          cp -r build _dist/shapeshift-swap-widget/build
+          cp -r frontend/dist _dist/shapeshift-swap-widget/frontend/dist
+          cd _dist && zip -r ../shapeshift-swap-widget.zip shapeshift-swap-widget
+
+      - name: Create release and upload zip asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: shapeshift-swap-widget.zip
+          generate_release_notes: true

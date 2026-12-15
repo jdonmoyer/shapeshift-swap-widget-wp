@@ -20,7 +20,7 @@ shapeshift-swap-widget-wp/
 ├── frontend/                    # Vite project that produces the bundled widget
 │   ├── package.json             # Pinned deps (see "Version pinning" below)
 │   ├── package-lock.json        # Lockfile (must stay valid; validated in CI)
-│   ├── vite.config.js           # ESM, code-split output -> dist/
+│   ├── vite.config.js           # ESM, single-file output -> dist/ (inlineDynamicImports)
 │   └── src/index.jsx            # window.ShapeshiftSwap.mount(el, options)
 ├── .github/workflows/ci.yml     # CI: PHP lint + frontend install/build on every PR
 └── README.md
@@ -44,7 +44,8 @@ with `npm run build`.
 - **Gutenberg block** "ShapeShift Swap Widget" (widgets category) with the same options.
 - **Multiple instances per page**: each placement emits a unique container id (`shapeshift-swap-N`); the bundle mounts each independently and idempotently.
 - **Assets only load when used**: the bundle + CSS are enqueued in the footer (module = deferred), versioned by file mtime, admin-guarded, and only when at least one shortcode/block is actually present on the request.
-- **Config via `wp_localize_script`**: `ShapeShiftSwapConfig.global` (site defaults) + `ShapeShiftSwapConfig.placements` (per-instance), consumed by the bundle.
+- **Config via per-container `data-ssw-options`**: each rendered container carries its full config as a JSON `data-ssw-options` attribute; the bundle mounts from that. (`wp_localize_script` does **not** emit data for module scripts, so it is not relied on; the global config is only a fallback if present.)
+- **Built-in `process` shim**: the plugin prints a tiny global `window.process` shim before the module — the web3 dependencies (viem/wagmi/@reown) reference Node globals and would otherwise throw `process is not defined`. No setup needed.
 - **CSS isolation**: each mount is wrapped in `isolation: isolate` so the widget's global stylesheet can't bleed into the theme (and vice-versa).
 
 ---
@@ -62,11 +63,20 @@ npm run build
 This produces (in `frontend/dist/`):
 
 ```
-dist/shapeshift-swap.js        # ESM entry (mount logic, ~2 kB)
-dist/chunks/*.js               # react / web3-core / appkit / solana / vendor chunks
+dist/shapeshift-swap.js        # SINGLE ESM file (~13.8 MB) — all React + web3 peers bundled
+                              #   inlineDynamicImports: exactly ONE React instance. Do NOT
+                              #   switch back to code-split output: splitting React across
+                              #   chunks caused a duplicate-React crash at load
+                              #   ('Cannot read properties of undefined (reading createContext)').
 dist/shapeshift-swap.css       # widget styles (~34 kB)
-dist/shapeshift-swap.js.map    # source map
 ```
+
+Source maps are disabled (`sourcemap: false`) because generating a ~30 MB source map for the
+large web3 bundle exceeds low-memory build hosts; the single-file bundle is ~3–4 MB gzipped.
+
+> **Performance note:** the bundle is intentionally heavy (~13.8 MB raw / ~3–4 MB gzipped) because it
+> self-contains the entire React + wagmi/viem/AppKit/Solana web3 stack. It is enqueued in the footer
+> (deferred) and **only on pages that actually use the widget** — it never loads on unrelated pages.
 
 The PHP plugin enqueues `frontend/dist/shapeshift-swap.js` as `type="module"` (WP 6.5+ `wp_enqueue_script_module`; classic-script fallback tagged module) and `shapeshift-swap.css`. **Rebuild after any source change, and redeploy `dist/` with the plugin.**
 
@@ -105,6 +115,10 @@ zip -r shapeshift-swap-widget.zip shapeshift-swap-widget.php block.json frontend
 
 Or zip the whole checkout folder (excluding `.git`, `node_modules`). The zip
 root must contain the plugin files/folder so WordPress sees the plugin header.
+
+> **No build needed if you use a GitHub release:** published releases attach a
+> pre-built `shapeshift-swap-widget.zip` (built automatically by the release
+> workflow) — download and install that directly, skipping steps 1–2.
 
 ### 3. Upload
 
@@ -172,8 +186,11 @@ No `dist/` is committed; CI builds it from source.
 
 | Symptom | Cause / fix |
 |---|---|
-| Widget blank in browser | Confirm `walletConnectProjectId` is set (Settings page). The widget renders nothing until AppKit initializes. |
+| Widget blank in browser | First confirm `walletConnectProjectId` is set (Settings page). The widget renders nothing until AppKit initializes. |
+| Widget blank after install/update | **Clear your caching layers.** Cloudflare, WP-Optimize, and Jetpack Boost can serve a stale page/bundle. Hard-refresh (Cmd/Ctrl+Shift+R), and clear page + CDN caches in WP-Optimize/Cloudflare. The bundle is ~13.8 MB and cached aggressively (30-day cache headers). |
 | Bundle 404 / stale | Rebuild `frontend/dist` and redeploy; asset URLs are versioned by file mtime. |
+| `process is not defined` in console | Shouldn't happen — the plugin prints a global `window.process` shim before the module. If you removed it, restore `print_process_shim()`. |
+| `Cannot read properties of undefined (reading 'createContext')` | This means React got bundled twice. Use the shipped single-file build (`inlineDynamicImports`); do **not** re-enable code-split output or split React into its own chunk. |
 | "Cannot use import statement outside a module" | Old WP (<6.5) fallback must tag the script `type="module"`; verify the loader tag filter applied. |
 | Theme CSS bleeding into widget | The mount wraps in `isolation: isolate`; if a theme rule still leaks, scope overrides under `.shapeshift-swap-wrap`. |
 | Redirect flows (Cosmos/Zcash/Tron/Sui/TON/NEAR/Starknet) | The widget redirects to app.shapeshift.com to complete swaps on those chains — expected UX. |

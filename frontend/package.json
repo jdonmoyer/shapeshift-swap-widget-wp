@@ -5,7 +5,9 @@
   "type": "module",
   "description": "Vite bundle exposing window.ShapeshiftSwap.mount(el, options) for the ShapeShift swap widget on WordPress.",
   "scripts": {
-    "build": "vite build",
+    "build": "npm run build:frontend && npm run build:block",
+    "build:frontend": "vite build",
+    "build:block": "node scripts/build-block.mjs",
     "dev": "vite",
     "preview": "vite preview"
   },
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "^0.24.2",
     "vite": "^6.0.7"
   },
   "overrides": {

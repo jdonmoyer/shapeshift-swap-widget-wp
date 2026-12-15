@@ -163,6 +163,18 @@ final class ShapeShift_Swap_Widget {
                 </table>
                 <?php submit_button(); ?>
             </form>
+            <hr />
+            <div class="ssw-brand" style="margin-top:16px;opacity:.85;">
+                <p style="margin:0 0 4px;">
+                    <?php esc_html_e( 'Built by', 'shapeshift-swap-widget' ); ?>
+                    <a href="https://www.transmutableexplorations.com/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Transmutable Explorations', 'shapeshift-swap-widget' ); ?></a>
+                </p>
+                <p style="margin:0;">
+                    <a href="https://github.com/jdonmoyer/shapeshift-swap-widget-wp" target="_blank" rel="noopener noreferrer">
+                        <?php esc_html_e( 'Source, issues &amp; releases on GitHub', 'shapeshift-swap-widget' ); ?>
+                    </a>
+                </p>
+            </div>
         </div>
         <?php
     }

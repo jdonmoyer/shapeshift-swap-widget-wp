@@ -36,7 +36,7 @@ jobs:
       - name: Package plugin into installable zip
         run: |
           set -euo pipefail
-          mkdir -p _dist/shapeshift-swap-widget
+          mkdir -p _dist/shapeshift-swap-widget/frontend
           cp shapeshift-swap-widget.php block.json LICENSE README.md _dist/shapeshift-swap-widget/
           cp -r build _dist/shapeshift-swap-widget/build
           cp -r frontend/dist _dist/shapeshift-swap-widget/frontend/dist

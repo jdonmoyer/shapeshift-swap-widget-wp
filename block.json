@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "shapeshift-swap-widget/swap",
+  "version": "0.1.0",
+  "title": "ShapeShift Swap Widget",
+  "category": "widgets",
+  "icon": "repeat",
+  "description": "Embed the ShapeShift multi-chain swap widget.",
+  "keywords": [ "shapeshift", "swap", "exchange", "crypto" ],
+  "supports": {
+    "html": false,
+    "align": true,
+    "className": true
+  },
+  "attributes": {
+    "theme":            { "type": "string", "default": "" },
+    "defaultSellAsset": { "type": "string", "default": "" },
+    "defaultBuyAsset":  { "type": "string", "default": "" },
+    "buyLocked":        { "type": "boolean", "default": false },
+    "className":        { "type": "string", "default": "" }
+  },
+  "textdomain": "shapeshift-swap-widget",
+  "editorScript": "file:./build/block.js",
+  "editorStyle": "file:./build/block.css",
+  "style": "file:./build/block-view.css"
+}

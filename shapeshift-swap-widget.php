@@ -3,7 +3,7 @@
  * Plugin Name:       ShapeShift Swap Widget
  * Plugin URI:        https://www.transmutableexplorations.com
  * Description:       Exposes the ShapeShift swap widget (@shapeshiftoss/swap-widget) on multiple placements (shortcode, Gutenberg block) with per-instance options.
- * Version:           0.1.1
+ * Version:           0.1.2
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Transmutable Explorations
@@ -52,6 +52,23 @@ final class ShapeShift_Swap_Widget {
         add_action( 'init', array( $this, 'register_block' ) );
         add_action( 'wp_enqueue_scripts', array( $this, 'maybe_enqueue_assets' ), 99 );
         add_action( 'wp_footer', array( $this, 'localize_assets' ), 5 );
+        add_action( 'wp_footer', array( $this, 'print_process_shim' ), 0 );
+    }
+
+    /**
+     * Print a tiny global process shim BEFORE the module bundle.
+     *
+     * The swap widget's web3 dependencies (viem/wagmi/@reown) reference Node
+     * globals at module load (process.env, process.nextTick, process.versions).
+     * Browsers don't define `process`, so the bundle crashes with
+     * "ReferenceError: process is not defined" unless a shim is present first.
+     * Hooked at wp_footer priority 0 so it prints before the enqueued module.
+     */
+    public function print_process_shim() {
+        if ( is_admin() || empty( $this->active_placements ) ) {
+            return;
+        }
+        echo '<script>window.process=window.process||{env:{NODE_ENV:"production"},nextTick:function(c){setTimeout(c,0)},versions:{node:""},browser:true};</script>' . "\n";
     }
 
     /* ------------------------------------------------------------------

@@ -3,7 +3,7 @@
  * Plugin Name:       ShapeShift Swap Widget
  * Plugin URI:        https://www.transmutableexplorations.com
  * Description:       Exposes the ShapeShift swap widget (@shapeshiftoss/swap-widget) on multiple placements (shortcode, Gutenberg block) with per-instance options.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Transmutable Explorations

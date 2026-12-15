@@ -93,26 +93,27 @@ window.ShapeShiftSwap.mount = mount
 
 // Auto-mount any containers already present in the DOM (e.g. shortcodes output
 // in the body before footer scripts run). Uniquely keyed, idempotent.
+//
+// Mounts from each container's own data-ssw-options attribute, so it works
+// even when window.ShapeShiftSwapConfig is absent (wp_localize_script does
+// not emit data for module scripts). The global config is merged as a
+// fallback under the per-container attribute when it IS present.
 function autoMount() {
-  if (!window.ShapeShiftSwapConfig || !window.ShapeShiftSwapConfig.placements) {
-    return
-  }
-  Object.keys(window.ShapeShiftSwapConfig.placements).forEach((containerId) => {
-    const el = document.getElementById(containerId)
-    if (!el) {
-      return
-    }
-    // Re-derive options from the element's data attribute if present, else global.
-    let opts = window.ShapeShiftSwapConfig.placements[containerId] || {}
+  const containers = document.querySelectorAll('[data-ssw-container]')
+  const cfg = (typeof window !== 'undefined' && window.ShapeShiftSwapConfig) || {}
+  const global = cfg.global || {}
+  containers.forEach((el) => {
+    let opts = {}
     const raw = el.getAttribute('data-ssw-options')
     if (raw) {
       try {
-        opts = Object.assign({}, opts, JSON.parse(raw))
+        opts = JSON.parse(raw)
       } catch (_) {
         /* keep opts as-is */
       }
     }
-    mount(el, opts)
+    // Global defaults first, per-container data-ssw-options overrides them.
+    mount(el, Object.assign({}, global, opts))
   })
 }
 

@@ -21,8 +21,10 @@ shapeshift-swap-widget-wp/
 │   ├── package.json             # Pinned deps (see "Version pinning" below)
 │   ├── package-lock.json        # Lockfile (must stay valid; validated in CI)
 │   ├── vite.config.js           # ESM, single-file output -> dist/ (inlineDynamicImports)
-│   └── src/index.jsx            # window.ShapeshiftSwap.mount(el, options)
-├── .github/workflows/ci.yml     # CI: PHP lint + frontend install/build on every PR
+│   ├── src/index.jsx            # window.ShapeshiftSwap.mount(el, options)
+│   └── test/                    # Node test suite (URL overrides + upstream CSS drift guard)
+├── .github/dependabot.yml       # Weekly grouped minor/patch updates (majors ignored)
+├── .github/workflows/ci.yml     # CI: PHP lint + frontend test/build on every PR
 └── README.md
 ```
 
@@ -252,8 +254,9 @@ CI (`.github/workflows/ci.yml`) runs on every PR:
 
 1. **PHP lint** — `php -l` on `shapeshift-swap-widget.php`.
 2. **Lockfile validity** — parses `frontend/package-lock.json` as JSON.
-3. **Unit tests** — `npm test` runs `frontend/test/query-overrides.test.mjs` via Node's built-in test runner.
+3. **Unit tests** — `npm test` runs `frontend/test/*.test.mjs` via Node's built-in test runner, covering URL query/hash prefill (`query-overrides.test.mjs`) and the `@shapeshiftoss/swap-widget` CSS override drift + baseline-version check (`css-override-drift.test.mjs`). Any widget upgrade that changes upstream input declarations, renames overridden `.ssw-*` selectors, shifts the `600px` modal breakpoint, or leaves the `frontend/src/index.css` baseline comment out of sync fails CI.
 4. **Frontend build** — `npm ci` then `npm run build`.
+5. **Dependabot** (`.github/dependabot.yml`) — weekly grouped minor/patch PRs for `/frontend` npm packages and GitHub Actions (semver-major bumps ignored so planned peer-dependency migrations stay deliberate).
 
 No `dist/` is committed; CI builds it from source.
 

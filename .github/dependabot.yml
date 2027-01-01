@@ -1,0 +1,53 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/frontend"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/New_York
+    open-pull-requests-limit: 5
+    # Update exact pins in frontend/package.json when minor/patch releases ship.
+    versioning-strategy: increase
+    rebase-strategy: auto
+    assignees:
+      - jdonmoyer
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      production-minor-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+        dependency-type: production
+      development-minor-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+        dependency-type: development
+    ignore:
+      # Ignore automatic major bumps (e.g. @reown/appkit 2.x vs wagmi 2.x peer
+      # requirements; React 19; Vite/esbuild majors). Major upgrades are
+      # deliberate, planned PRs; security updates still flow.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/New_York
+    open-pull-requests-limit: 5
+    rebase-strategy: auto
+    assignees:
+      - jdonmoyer
+    commit-message:
+      prefix: chore(ci)
+    groups:
+      actions-minor-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

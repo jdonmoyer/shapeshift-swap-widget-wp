@@ -31,7 +31,12 @@
     flex-basis: 320px;
     min-height: 0;
   }
+}
 
+/* Short screens (a phone held sideways) need the smaller chain list too: the
+   library's 300px minimum is taller than the popup there and cuts off the last
+   chains. */
+@media (max-width: 600px), (max-height: 600px) {
   .shapeshift-swap-wrap .ssw-chain-list {
     min-height: 0;
   }

@@ -50,7 +50,7 @@
 }
 
 /* Theme form styles outrank the widget's own, so restate its input styles
-   (values mirror @shapeshiftoss/swap-widget@0.15.1; re-check on widget bumps;
+   (values mirror @shapeshiftoss/swap-widget@0.17.0; re-check on widget bumps;
    ID-scoped theme rules like `#content input` still outrank 0,3,1). */
 .shapeshift-swap-wrap .ssw-widget input:is(.ssw-amount-input, .ssw-receive-input, .ssw-chain-search, .ssw-token-search),
 .shapeshift-swap-wrap .ssw-widget .ssw-slippage-custom input {

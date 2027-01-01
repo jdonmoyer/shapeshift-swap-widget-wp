@@ -1,7 +1,7 @@
 # ShapeShift Swap Widget (WordPress Plugin)
 
 A WordPress plugin that embeds the ShapeShift multi-chain swap widget
-(`@shapeshiftoss/swap-widget`, npm **0.15.1**) on your site. It supports multiple
+(`@shapeshiftoss/swap-widget`, npm **0.17.0**) on your site. It supports multiple
 placements — shortcode, Gutenberg block, or any template/widget — from a single
 Settings page.
 
@@ -85,12 +85,12 @@ The PHP plugin enqueues `frontend/dist/shapeshift-swap.js` as `type="module"` (W
 
 ### Version pinning (important)
 
-The build pins exact versions to satisfy `@shapeshiftoss/swap-widget@0.15.1` peer requirements while avoiding Reown's 2.x/`@wagmi/core` 3.x mismatch:
+The build pins exact versions to satisfy `@shapeshiftoss/swap-widget@0.17.0` peer requirements while avoiding Reown's 2.x/`@wagmi/core` 3.x mismatch:
 
 - `@reown/appkit*` **1.8.24** (widget wants `^1.8.17`, NOT 2.x)
 - `wagmi` **2.19.5**, `@wagmi/core` **2.22.1**, `@wagmi/connectors` **6.2.0** (pinned via `overrides` — Reown's nested connectors 8.2.5 imports `@wagmi/core/tempo`, which only exists in core 3.x and breaks the wagmi 2.x build)
-- `viem` **2.58.13**, `@tanstack/react-query` **5.108.7**
-- `@solana/web3.js` **1.99.0**, phantom **0.9.30**, solflare **0.6.34**
+- `viem` **2.58.16**, `@tanstack/react-query` **5.109.0**
+- `@solana/web3.js` **1.99.0** (`@solana/wallet-adapter-phantom` and `@solana/wallet-adapter-solflare` were removed in `0.17.0`; AppKit discovers Solana wallets via Wallet Standard)
 - `react` / `react-dom` **18.3.1** (widget supports 18 or 19)
 
 ---

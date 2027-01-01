@@ -49,7 +49,9 @@
   z-index: 100000;
 }
 
-/* Theme form styles outrank the widget's own, so restate its input styles. */
+/* Theme form styles outrank the widget's own, so restate its input styles
+   (values mirror @shapeshiftoss/swap-widget@0.15.1; re-check on widget bumps;
+   ID-scoped theme rules like `#content input` still outrank 0,3,1). */
 .shapeshift-swap-wrap .ssw-widget input:is(.ssw-amount-input, .ssw-receive-input, .ssw-chain-search, .ssw-token-search),
 .shapeshift-swap-wrap .ssw-widget .ssw-slippage-custom input {
   height: auto;
@@ -68,6 +70,10 @@
 .shapeshift-swap-wrap .ssw-widget input.ssw-amount-input {
   font-size: 32px;
   font-weight: 500;
+}
+
+.shapeshift-swap-wrap .ssw-widget input.ssw-receive-input {
+  font-family: monospace;
 }
 
 .shapeshift-swap-wrap .ssw-widget input:is(.ssw-chain-search, .ssw-token-search),

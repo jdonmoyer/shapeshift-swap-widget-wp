@@ -1,6 +1,6 @@
 {
   "name": "shapeshift-swap-widget-frontend",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "private": true,
   "type": "module",
   "description": "Vite bundle exposing window.ShapeshiftSwap.mount(el, options) for the ShapeShift swap widget on WordPress.",
